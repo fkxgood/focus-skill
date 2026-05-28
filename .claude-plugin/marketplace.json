@@ -1,0 +1,25 @@
+{
+  "name": "focus",
+  "display_name": "专注 (Focus)",
+  "tagline": "Teach your AI agent when to stop over-engineering",
+  "category": "Productivity",
+  "tags": [
+    "anti-over-engineering",
+    "minimalism",
+    "code-quality",
+    "scope-control"
+  ],
+  "platforms": [
+    "claude-code",
+    "cursor",
+    "codex-cli",
+    "vscode",
+    "windsurf",
+    "cline",
+    "kiro",
+    "codebuddy",
+    "antigravity",
+    "opencode"
+  ],
+  "languages": ["zh-CN", "en", "ja"]
+}

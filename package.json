@@ -1,0 +1,41 @@
+{
+  "name": "focus-skill",
+  "version": "1.0.0",
+  "description": "Anti-over-engineering rules for AI coding assistants. Your AI has a people-pleasing personality — three rules cure it.",
+  "bin": {
+    "focus-skill": "bin/focus.mjs",
+    "focus": "bin/focus.mjs"
+  },
+  "keywords": [
+    "ai",
+    "coding",
+    "cursor",
+    "claude",
+    "copilot",
+    "windsurf",
+    "cline",
+    "prompt",
+    "rules",
+    "over-engineering"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/fkxgood/focus-skill"
+  },
+  "homepage": "https://fkxgood.github.io/focus-skill/",
+  "license": "MIT",
+  "author": "Focus Contributors",
+  "files": [
+    "bin/",
+    "aider/",
+    "cline/",
+    "codex/",
+    "continue/",
+    "cursor/",
+    "kiro/",
+    "vscode/",
+    "windsurf/",
+    "README.md",
+    "LICENSE"
+  ]
+}

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" fill="none">
+  <defs>
+    <radialGradient id="glow" cx="28%" cy="50%" r="34%">
+      <stop offset="0%" stop-color="#d97757" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#141413" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="rounded"><rect width="800" height="300" rx="12"/></clipPath>
+  </defs>
+  <g clip-path="url(#rounded)">
+    <rect width="800" height="300" fill="#141413"/>
+    <rect width="800" height="300" fill="url(#glow)"/>
+    <g transform="translate(160 78)">
+      <circle cx="72" cy="72" r="66" fill="none" stroke="#d97757" stroke-width="14"/>
+      <circle cx="72" cy="72" r="40" fill="none" stroke="#f2e8d5" stroke-width="10" opacity="0.9"/>
+      <circle cx="72" cy="72" r="14" fill="#d97757"/>
+      <path d="M72 2v30M72 112v30M2 72h30M112 72h30" stroke="#f2e8d5" stroke-width="7" stroke-linecap="round" opacity="0.75"/>
+    </g>
+    <g transform="translate(350 94)">
+      <text x="0" y="0" fill="#f2e8d5" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="58" font-weight="800" letter-spacing="2">FOCUS</text>
+      <text x="2" y="44" fill="#d0c6b8" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="19" font-weight="500">Anti-over-engineering rules</text>
+      <rect x="2" y="70" width="305" height="42" rx="8" fill="#1f1f1d" stroke="#3b3934"/>
+      <text x="22" y="98" fill="#d97757" font-family="SFMono-Regular, Consolas, monospace" font-size="18">npx focus-skill</text>
+    </g>
+  </g>
+</svg>

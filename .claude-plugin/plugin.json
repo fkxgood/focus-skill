@@ -1,0 +1,18 @@
+{
+  "name": "focus",
+  "version": "1.5.0",
+  "description": "Anti-over-engineering skill for AI coding agents. Teaches your AI when to stop.",
+  "author": "Focus Contributors",
+  "license": "MIT",
+  "homepage": "https://github.com/fkxgood/focus-skill",
+  "repository": "https://github.com/fkxgood/focus-skill",
+  "keywords": [
+    "ai",
+    "agent",
+    "skill",
+    "over-engineering",
+    "minimalism",
+    "coding",
+    "productivity"
+  ]
+}
