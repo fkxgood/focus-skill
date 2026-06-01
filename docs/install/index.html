@@ -92,8 +92,8 @@
   <span data-lang="en">How It Works</span>
 </h2>
 <p style="color:var(--text-secondary);margin-bottom:16px;font-size:.95rem">
-  <span data-lang="zh">CLI 自动检测当前目录下的 AI 工具，从 GitHub 获取对应的规则文件并安装。零依赖。</span>
-  <span data-lang="en">The CLI auto-detects AI tools in your project directory, fetches the matching rule files from GitHub, and installs them. Zero dependencies.</span>
+  <span data-lang="zh">CLI 可以自动检测当前目录下的 AI 工具，也可以一键写入 Claude Code / Codex / OpenCode 的 Skill 路径。零依赖。</span>
+  <span data-lang="en">The CLI can auto-detect AI tools in your project directory, or install Skills for Claude Code / Codex / OpenCode with one command. Zero dependencies.</span>
 </p>
 
 <!-- Platforms table -->
@@ -111,11 +111,13 @@
   </tr>
 </thead>
 <tbody>
+  <tr><td>Claude Code</td><td><code>.claude/</code></td><td><code>.claude/skills/focus/SKILL.md</code></td></tr>
   <tr><td>Cursor</td><td><code>.cursor/</code></td><td><code>.cursor/rules/focus.mdc</code></td></tr>
   <tr><td>VS Code / Copilot</td><td><code>.vscode/</code></td><td><code>.github/copilot-instructions.md</code></td></tr>
   <tr><td>Windsurf</td><td><code>.windsurf/</code></td><td><code>.windsurf/rules/focus.md</code></td></tr>
   <tr><td>Cline</td><td><code>.cline/</code></td><td><code>.cline/rules/focus.md</code></td></tr>
   <tr><td>Codex</td><td><code>AGENTS.md</code></td><td><code>AGENTS.md</code></td></tr>
+  <tr><td>OpenCode</td><td><code>.opencode/</code></td><td><code>.opencode/skills/focus/SKILL.md</code></td></tr>
   <tr><td>Kiro</td><td><code>.kiro/</code></td><td><code>.kiro/steering/focus.md</code></td></tr>
   <tr><td>Aider</td><td><code>.aider/</code></td><td><code>.aider/CONVENTIONS.md</code></td></tr>
   <tr><td>Continue</td><td><code>.continue/</code></td><td><code>.continue/rules/focus.md</code></td></tr>
@@ -130,22 +132,26 @@
 
 <ul class="flag-list">
   <li><code>--all</code><span class="flag-desc"><span data-lang="zh">为所有支持的工具安装（不仅是检测到的）</span><span data-lang="en">Install for all supported tools, not just detected ones</span></span></li>
+  <li><code>--agents</code><span class="flag-desc"><span data-lang="zh">一键安装到 Claude Code、Codex 和 OpenCode</span><span data-lang="en">Install Skills for Claude Code, Codex, and OpenCode</span></span></li>
+  <li><code>--claude</code><span class="flag-desc"><span data-lang="zh">安装 Claude Code Skill</span><span data-lang="en">Install the Claude Code Skill</span></span></li>
+  <li><code>--codex</code><span class="flag-desc"><span data-lang="zh">安装 Codex Skill</span><span data-lang="en">Install the Codex Skill</span></span></li>
+  <li><code>--opencode</code><span class="flag-desc"><span data-lang="zh">安装 OpenCode Skill</span><span data-lang="en">Install the OpenCode Skill</span></span></li>
+  <li><code>--project</code><span class="flag-desc"><span data-lang="zh">与 Skill 安装选项配合，写入当前项目路径</span><span data-lang="en">Use project-local paths with Skill install options</span></span></li>
   <li><code>--lang en</code><span class="flag-desc"><span data-lang="zh">安装英文版规则（默认中文）</span><span data-lang="en">Install English variants (default: Chinese)</span></span></li>
   <li><code>--list</code><span class="flag-desc"><span data-lang="zh">列出所有支持的平台</span><span data-lang="en">Show all supported platforms</span></span></li>
-  <li><code>--claude</code><span class="flag-desc"><span data-lang="zh">显示 Claude Code 安装命令</span><span data-lang="en">Show Claude Code install command</span></span></li>
 </ul>
 
-<!-- Claude Code -->
-<h2 class="section-title">Claude Code</h2>
+<!-- Skill install -->
+<h2 class="section-title">Claude Code / Codex / OpenCode</h2>
 <p style="color:var(--text-secondary);margin-bottom:16px;font-size:.95rem">
-  <span data-lang="zh">Claude Code 使用 skill 安装模式：</span>
-  <span data-lang="en">Claude Code uses skill-based installation:</span>
+  <span data-lang="zh">用户级一键 Skill 配置：</span>
+  <span data-lang="en">One-command user-level Skill install:</span>
 </p>
-<div class="code-block">claude skill install --url https://github.com/fkxgood/focus-skill --skill focus</div>
+<div class="code-block">npx focus-skill --agents</div>
 
 <p style="color:var(--text-secondary);font-size:.9rem">
-  <span data-lang="zh">可选变体：<code>focus-lite</code>（3 条规则）、<code>focus-strict</code>（团队强制模式）、<code>focus-en</code>（英文）、<code>focus-ja</code>（日文）</span>
-  <span data-lang="en">Variants: <code>focus-lite</code> (3 rules), <code>focus-strict</code> (team enforcement), <code>focus-ja</code> (Japanese), <code>focus-ko</code> (Korean), <code>focus-fr</code> (French)</span>
+  <span data-lang="zh">默认路径：<code>~/.claude/skills/focus/SKILL.md</code>、<code>~/.agents/skills/focus/SKILL.md</code>、<code>~/.config/opencode/skills/focus/SKILL.md</code>。项目级安装使用 <code>npx focus-skill --agents --project</code>。</span>
+  <span data-lang="en">Default paths: <code>~/.claude/skills/focus/SKILL.md</code>, <code>~/.agents/skills/focus/SKILL.md</code>, and <code>~/.config/opencode/skills/focus/SKILL.md</code>. Use <code>npx focus-skill --agents --project</code> for project-local install.</span>
 </p>
 
 <!-- Linter -->

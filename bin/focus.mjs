@@ -2,14 +2,21 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
+import { homedir } from 'os';
 import { fileURLToPath } from 'url';
 import { get } from 'https';
 
 const REPO = process.env.FOCUS_RAW_BASE || 'https://raw.githubusercontent.com/fkxgood/focus-skill/main';
 const sourceRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cwd = process.cwd();
+const home = homedir();
 
 const TOOLS = [
+  {
+    name: 'Claude Code',
+    detect: () => existsSync(join(cwd, '.claude')),
+    files: [{ src: 'skills/focus/SKILL.md', enSrc: 'skills/focus-en/SKILL.md', dest: '.claude/skills/focus/SKILL.md', enDest: '.claude/skills/focus-en/SKILL.md' }],
+  },
   {
     name: 'Cursor',
     detect: () => existsSync(join(cwd, '.cursor')),
@@ -36,6 +43,11 @@ const TOOLS = [
     files: [{ src: 'codex/focus/SKILL.md', enSrc: 'codex/focus-en/SKILL.md', dest: 'AGENTS.md' }],
   },
   {
+    name: 'OpenCode',
+    detect: () => existsSync(join(cwd, '.opencode')),
+    files: [{ src: 'opencode/focus/SKILL.md', enSrc: 'opencode/focus-en/SKILL.md', dest: '.opencode/skills/focus/SKILL.md', enDest: '.opencode/skills/focus-en/SKILL.md' }],
+  },
+  {
     name: 'Kiro',
     detect: () => existsSync(join(cwd, '.kiro')),
     files: [{ src: 'kiro/steering/focus.md', enSrc: 'kiro/steering/focus-en.md', dest: '.kiro/steering/focus.md' }],
@@ -52,7 +64,34 @@ const TOOLS = [
   },
 ];
 
-const SKILL_PLATFORMS = ['Claude Code', 'CodeBuddy', 'Antigravity', 'OpenCode'];
+const GLOBAL_SKILLS = [
+  {
+    flag: '--claude',
+    name: 'Claude Code',
+    src: 'skills/focus/SKILL.md',
+    enSrc: 'skills/focus-en/SKILL.md',
+    globalDir: ['.claude', 'skills'],
+    projectDir: ['.claude', 'skills'],
+  },
+  {
+    flag: '--codex',
+    name: 'Codex',
+    src: 'codex/focus/SKILL.md',
+    enSrc: 'codex/focus-en/SKILL.md',
+    globalDir: ['.agents', 'skills'],
+    projectDir: ['.agents', 'skills'],
+  },
+  {
+    flag: '--opencode',
+    name: 'OpenCode',
+    src: 'opencode/focus/SKILL.md',
+    enSrc: 'opencode/focus-en/SKILL.md',
+    globalDir: ['.config', 'opencode', 'skills'],
+    projectDir: ['.opencode', 'skills'],
+  },
+];
+
+const SKILL_PLATFORMS = GLOBAL_SKILLS.map((s) => s.name).concat(['CodeBuddy', 'Antigravity']);
 
 function fetch(url) {
   return new Promise((resolve, reject) => {
@@ -68,21 +107,52 @@ function fetch(url) {
   });
 }
 
+async function writeRule(fileSrc, destPath) {
+  const dir = dirname(destPath);
+  if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
+  const localSrc = join(sourceRoot, fileSrc);
+  const content = existsSync(localSrc) ? readFileSync(localSrc, 'utf-8') : await fetch(`${REPO}/${fileSrc}`);
+  writeFileSync(destPath, content);
+}
+
 async function install(tool, lang) {
-  for (const { src, enSrc, dest } of tool.files) {
+  for (const { src, enSrc, dest, enDest } of tool.files) {
     const fileSrc = lang === 'en' && enSrc ? enSrc : src;
-    const destPath = join(cwd, dest);
-    const dir = join(destPath, '..');
-    if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
-    const localSrc = join(sourceRoot, fileSrc);
-    const content = existsSync(localSrc) ? readFileSync(localSrc, 'utf-8') : await fetch(`${REPO}/${fileSrc}`);
-    writeFileSync(destPath, content);
-    console.log(`    ${dest}`);
+    const fileDest = lang === 'en' && enDest ? enDest : dest;
+    const destPath = join(cwd, fileDest);
+    await writeRule(fileSrc, destPath);
+    console.log(`    ${fileDest}`);
   }
+}
+
+function skillName(lang) {
+  return lang === 'en' ? 'focus-en' : 'focus';
+}
+
+function skillDest(skill, lang, scope) {
+  const root = scope === 'project' ? cwd : home;
+  const parts = scope === 'project' ? skill.projectDir : skill.globalDir;
+  return join(root, ...parts, skillName(lang), 'SKILL.md');
+}
+
+function displayPath(path) {
+  const normalizedHome = home.endsWith('/') ? home : `${home}/`;
+  if (path === home) return '~';
+  if (path.startsWith(normalizedHome)) return `~/${path.slice(normalizedHome.length)}`;
+  return path;
+}
+
+async function installSkill(skill, lang, scope) {
+  const fileSrc = lang === 'en' && skill.enSrc ? skill.enSrc : skill.src;
+  const destPath = skillDest(skill, lang, scope);
+  await writeRule(fileSrc, destPath);
+  console.log(`    ${displayPath(destPath)}`);
 }
 
 async function main() {
   const args = process.argv.slice(2);
+  const langIdx = args.indexOf('--lang');
+  const lang = langIdx !== -1 && args[langIdx + 1] ? args[langIdx + 1] : 'zh';
 
   if (args.includes('--help') || args.includes('-h')) {
     console.log(`
@@ -91,10 +161,14 @@ async function main() {
   Usage: npx focus-skill [options]
 
   Options:
-    --all        Install for all supported tools (not just detected ones)
+    --all        Install project files for all supported tools (not just detected ones)
+    --agents     Install global Skills for Claude Code, Codex, and OpenCode
+    --claude     Install the Claude Code Skill
+    --codex      Install the Codex Skill
+    --opencode   Install the OpenCode Skill
+    --project    Use project-local Skill paths with --agents/--claude/--codex/--opencode
     --lang en    Install English variants (default: Chinese)
     --list       Show all supported platforms
-    --claude     Show Claude Code install command
     -h, --help   Show this help
 
   Supported tools: ${TOOLS.map((t) => t.name).join(', ')}
@@ -108,21 +182,33 @@ async function main() {
   if (args.includes('--list')) {
     console.log('  Auto-detect platforms (file-based install):');
     for (const t of TOOLS) console.log(`    - ${t.name}`);
-    console.log('\n  Skill-based platforms (manual install):');
-    for (const p of SKILL_PLATFORMS) console.log(`    - ${p}`);
-    console.log('\n  Use --claude to see Claude Code install command.\n');
+    console.log('\n  One-command Skill install:');
+    for (const p of GLOBAL_SKILLS) console.log(`    - ${p.name} (${p.flag})`);
+    console.log('\n  Use --agents to install Claude Code + Codex + OpenCode Skills.\n');
     return;
   }
 
-  if (args.includes('--claude')) {
-    console.log('  Run this command:');
-    console.log('  claude skill install --url https://github.com/fkxgood/focus-skill --skill focus\n');
-    return;
-  }
-
-  const langIdx = args.indexOf('--lang');
-  const lang = langIdx !== -1 && args[langIdx + 1] ? args[langIdx + 1] : 'zh';
+  const scope = args.includes('--project') ? 'project' : 'global';
+  const requestedSkills = GLOBAL_SKILLS.filter((s) => args.includes('--agents') || args.includes(s.flag));
   const all = args.includes('--all');
+
+  if (requestedSkills.length > 0) {
+    console.log(`  Installing ${scope} Skill: ${skillName(lang)}\n`);
+    let installedSkills = 0;
+    for (const skill of requestedSkills) {
+      console.log(`  ✓ ${skill.name}`);
+      try {
+        await installSkill(skill, lang, scope);
+        installedSkills++;
+      } catch (e) {
+        console.log(`    Failed: ${e.message}`);
+      }
+    }
+    console.log(`\n  Installed Skills for ${installedSkills}/${requestedSkills.length} platforms.`);
+    console.log('  Restart any running AI assistant session if the Skill does not appear.\n');
+    if (!all) return;
+  }
+
   const detected = TOOLS.filter((t) => all || t.detect());
 
   if (detected.length === 0) {
